@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="scanner.cpp" />
+    <ClCompile Include="obfuscation.cpp" />
+    <ClCompile Include="dynapi.cpp" />
+    <ClCompile Include="anti_debug.cpp" />
+    <ClCompile Include="blacklist.cpp" />
+    <ClCompile Include="module_scan.cpp" />
+    <ClCompile Include="hook_scan.cpp" />
+    <ClCompile Include="code_integrity.cpp" />
+    <ClCompile Include="memory_scan.cpp" />
+    <ClCompile Include="thread_scan.cpp" />
+    <ClCompile Include="iat_scan.cpp" />
+    <ClCompile Include="launcher_bootstrap.cpp" />
+    <ClCompile Include="watchdog.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="scanner.h" />
+    <ClInclude Include="obfuscation.h" />
+    <ClInclude Include="dynapi.h" />
+    <ClInclude Include="anti_debug.h" />
+    <ClInclude Include="blacklist.h" />
+    <ClInclude Include="module_scan.h" />
+    <ClInclude Include="hook_scan.h" />
+    <ClInclude Include="code_integrity.h" />
+    <ClInclude Include="memory_scan.h" />
+    <ClInclude Include="thread_scan.h" />
+    <ClInclude Include="iat_scan.h" />
+    <ClInclude Include="launcher_bootstrap.h" />
+    <ClInclude Include="watchdog.h" />
+  </ItemGroup>
+</Project>

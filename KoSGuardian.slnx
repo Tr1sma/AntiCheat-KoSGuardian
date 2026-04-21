@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="KoSGuardian/KoSGuardian.vcxproj" Id="3b21c6c8-09f4-4551-8dc2-64a389ca4636" />
+</Solution>
