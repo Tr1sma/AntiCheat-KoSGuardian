@@ -5,7 +5,7 @@
 
 namespace ThreadScan
 {
-    // NTSTATUS = LONG to avoid winternl.h / windows.h redefinition conflicts
+    // LONG, not NTSTATUS, to avoid winternl.h/windows.h redefinition conflicts
     typedef LONG(WINAPI* pfnNtQueryInformationThread)(
         HANDLE, ULONG, PVOID, ULONG, PULONG);
 
@@ -14,7 +14,7 @@ namespace ThreadScan
         HMODULE hNtDll = GetModuleHandleA("ntdll.dll");
         if (!hNtDll) return false;
 
-        // Resolve NtQueryInformationThread without importing it statically
+        // Resolve dynamically to avoid a static import
         auto NtQueryInfoThread = (pfnNtQueryInformationThread)
             GetProcAddress(hNtDll, "NtQueryInformationThread");
         if (!NtQueryInfoThread) return false;
@@ -45,7 +45,7 @@ namespace ThreadScan
                               &startAddr, sizeof(startAddr), nullptr);
             CloseHandle(hThread);
 
-            // A null start address can happen for system/pseudo-threads; skip those.
+            // Null for system/pseudo-threads; skip
             if (!startAddr) continue;
 
             if (!ModuleScan::IsAddressInWhitelistedModule(static_cast<void*>(startAddr)))

@@ -2,7 +2,6 @@
 
 namespace ThreadScan
 {
-    // Returns true if any thread in the current process starts at an address
-    // that does not belong to a whitelisted module (indicates thread injection).
+    // True if any thread starts outside a whitelisted module (thread injection)
     bool CheckInjectedThreads();
 }

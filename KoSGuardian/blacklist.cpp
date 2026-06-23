@@ -22,9 +22,7 @@ namespace Blacklist
         return h;
     }
 
-    // Pre-hashed list of exact (lowercase) process names to block.
-    // Using hashes makes the list opaque in the binary – an attacker
-    // cannot read the plaintext names without knowing the algorithm.
+    // Hashed list of exact (lowercase) process names to block — keeps names opaque in the binary
     static constexpr unsigned long PROCESS_HASHES[] = {
         djb2w(L"cheatengine.exe"),
         djb2w(L"cheatengine-x86_64.exe"),
@@ -46,7 +44,6 @@ namespace Blacklist
         djb2w(L"scylla_x86.exe"),
         djb2w(L"fiddler.exe"),
         djb2w(L"fiddler4.exe"),
-        // Additional memory/debug tools
         djb2w(L"reclass.exe"),
         djb2w(L"reclass64.exe"),
         djb2w(L"titanhide.exe"),
@@ -112,8 +109,7 @@ namespace Blacklist
         std::wstring t = ToLower(title);
         if (t.empty()) return TRUE;
 
-        // Window titles can contain the tool name anywhere, so we keep
-        // keyword-substring matching here (unlike process names).
+        // Substring match: tool name can appear anywhere in the title (unlike process names)
         auto keywords = Obfuscation::GetBlacklistKeywords();
         for (const auto& kw : keywords)
         {

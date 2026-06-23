@@ -1,4 +1,4 @@
-// dllmain.cpp : Definiert den Einstiegspunkt für die DLL-Anwendung.
+// dllmain.cpp: DLL entry point
 #include "pch.h"
 
 BOOL APIENTRY DllMain( HMODULE hModule,

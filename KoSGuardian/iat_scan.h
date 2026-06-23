@@ -2,8 +2,6 @@
 
 namespace IatScan
 {
-    // Walks KoSGuardian.dll's Import Address Table and verifies every resolved
-    // function pointer lies inside a whitelisted module.  An IAT hook redirects
-    // entries to attacker-controlled code outside those modules.
+    // Verifies every IAT entry points inside a whitelisted module; an IAT hook redirects elsewhere
     bool CheckIAT();
 }

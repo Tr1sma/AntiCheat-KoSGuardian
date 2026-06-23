@@ -96,8 +96,7 @@ namespace HookScan
         return false;
     }
 
-    // Legitimate Windows exports often begin with jump thunks into kernelbase/ntdll.
-    // We only treat a redirection as a hook when the target escapes trusted modules.
+    // Exports legitimately thunk into kernelbase/ntdll; only flag when target escapes trusted modules
     static bool IsApiHooked(const char* moduleName, const char* apiName)
     {
         HMODULE module = GetModuleHandleA(moduleName);
@@ -228,7 +227,7 @@ namespace HookScan
             return false;
         }
 
-        // The caller copies the bytes immediately, so the mapped view can be released.
+        // Caller copies immediately, so the mapped view can be released
         static BYTE scratch[32] = {};
         memcpy(scratch, outPointer, sizeof(scratch));
         outPointer = scratch;
@@ -265,7 +264,7 @@ namespace HookScan
 
     bool CheckCriticalApis()
     {
-        // kernel32 / kernelbase – memory read/write and process access
+        // kernel32 / kernelbase
         if (IsApiHooked("kernel32.dll",   "ReadProcessMemory"))  return true;
         if (IsApiHooked("kernel32.dll",   "WriteProcessMemory")) return true;
         if (IsApiHooked("kernel32.dll",   "OpenProcess"))        return true;
@@ -275,7 +274,7 @@ namespace HookScan
         if (IsApiHooked("kernelbase.dll", "WriteProcessMemory")) return true;
         if (IsApiHooked("kernelbase.dll", "VirtualProtect"))     return true;
 
-        // ntdll – lower-level NT virtual memory functions
+        // ntdll
         if (IsApiHooked("ntdll.dll", "NtReadVirtualMemory"))     return true;
         if (IsApiHooked("ntdll.dll", "NtWriteVirtualMemory"))    return true;
         if (IsApiHooked("ntdll.dll", "NtQueryVirtualMemory"))    return true;

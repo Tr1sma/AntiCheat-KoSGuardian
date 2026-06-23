@@ -1,5 +1,3 @@
-// pch.cpp: Quelldatei, die dem vorkompilierten Header entspricht
+// pch.cpp: source file for the precompiled header
 
 #include "pch.h"
-
-// Bei der Verwendung vorkompilierter Header ist diese Quelldatei für eine erfolgreiche Kompilierung erforderlich.

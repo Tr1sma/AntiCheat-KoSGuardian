@@ -4,8 +4,7 @@
 
 namespace Obfuscation
 {
-    // Per-string compile-time keys – every category uses a different value
-    // so that a single discovered key cannot decrypt all strings at once.
+    // Distinct per-category key so one leaked key can't decrypt every string
     constexpr char    KEY_KERNEL32   = 0x3F;
     constexpr char    KEY_USER32     = 0x71;
     constexpr char    KEY_ISDBG      = 0x2C;
@@ -136,6 +135,6 @@ namespace Obfuscation
         L'y'^KEY_BL_WIN, L'\0'^KEY_BL_WIN
     };
 
-    // Returns decrypted window-title keywords for substring matching
+    // Decrypted window-title keywords for substring matching
     std::vector<std::wstring> GetBlacklistKeywords();
 }

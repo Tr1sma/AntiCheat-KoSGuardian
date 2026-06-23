@@ -56,13 +56,10 @@ namespace AntiDebug
         return false;
     }
 
-    // Timing attack: a debugger single-stepping takes orders of magnitude
-    // more CPU cycles per instruction than native execution.
+    // Single-stepping debuggers burn far more cycles per instruction than native exec.
     bool CheckRDTSCTiming()
     {
-        // Take 3 runs and use the minimum to filter out OS-scheduler preemptions.
-        // A single preempt of 15 ms at 3 GHz = ~45M cycles, easily exceeding the
-        // threshold – the minimum run will not be the preempted one.
+        // Min of 3 runs filters out OS-scheduler preemptions.
         unsigned long long minDelta = (std::numeric_limits<unsigned long long>::max)();
         for (int run = 0; run < 3; run++)
         {
@@ -73,11 +70,11 @@ namespace AntiDebug
             unsigned long long delta = t2 - t1;
             if (delta < minDelta) minDelta = delta;
         }
-        // Normal: well under 1 million cycles; single-step: many millions per instruction
+        // Normal: <1M cycles; single-step: many millions
         return minDelta > 8000000ULL;
     }
 
-    // Detects kernel-mode debuggers such as WinDbg KD or LiveKD
+    // Kernel-mode debugger (WinDbg KD, LiveKD)
     bool CheckKernelDebugger()
     {
         HMODULE hNtDll = GetModuleHandleA("ntdll.dll");
@@ -93,7 +90,7 @@ namespace AntiDebug
         return (s == 0 && kdi.Enabled && !kdi.NotPresent);
     }
 
-    // A debug heap sets ForceFlags to non-zero; normal heaps have ForceFlags == 0
+    // Debug heaps set ForceFlags != 0
     bool CheckHeapFlags()
     {
         __try
@@ -112,14 +109,13 @@ namespace AntiDebug
         __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
 
-    // Detects VMware and VirtualBox (not Hyper-V – Windows 11 uses it legitimately).
-    // Cheaters sometimes run game processes inside a VM to use external memory editors.
+    // VMware/VirtualBox (not Hyper-V — Win11 uses it). VMs hide external memory editors.
     bool CheckVirtualMachine()
     {
         __try
         {
             int cpuInfo[4] = {};
-            __cpuid(cpuInfo, 0x40000000); // hypervisor CPUID leaf
+            __cpuid(cpuInfo, 0x40000000); // hypervisor leaf
             char vendor[13] = {};
             memcpy(vendor,     &cpuInfo[1], 4);
             memcpy(vendor + 4, &cpuInfo[2], 4);
@@ -132,9 +128,7 @@ namespace AntiDebug
         return false;
     }
 
-    // Speed-hack detection: compare QueryPerformanceCounter elapsed time against
-    // RDTSC elapsed cycles.  Speed-hack tools can hook/manipulate QPC but cannot
-    // alter the hardware TSC register, so a large ratio deviation indicates tampering.
+    // Speed-hacks can fake QPC but not the hardware TSC; large QPC/RDTSC ratio = tampering.
     bool CheckSpeedHack()
     {
         static LARGE_INTEGER       s_LastQPC   = {};
@@ -146,7 +140,7 @@ namespace AntiDebug
         QueryPerformanceCounter(&nowQPC);
         unsigned long long nowRDTSC = __rdtsc();
 
-        // First call: record baseline, no comparison yet
+        // First call: baseline only
         if (s_LastQPC.QuadPart == 0)
         {
             s_LastQPC   = nowQPC;
@@ -160,10 +154,10 @@ namespace AntiDebug
         s_LastQPC   = nowQPC;
         s_LastRDTSC = nowRDTSC;
 
-        // Need at least 0.5 s of elapsed time for a reliable ratio
+        // Need >=0.5s elapsed for a reliable ratio
         if (qpcElapsed < 0.5) return false;
 
-        // Second call: calibrate CPU frequency estimate, then start checking
+        // Second call: calibrate CPU freq
         if (s_CpuFreqHz < 1.0)
         {
             s_CpuFreqHz = (double)rdtscDelta / qpcElapsed;
@@ -172,7 +166,7 @@ namespace AntiDebug
 
         double rdtscElapsed = (double)rdtscDelta / s_CpuFreqHz;
 
-        // Flag if QPC elapsed is more than 2.5x or less than 0.4x the RDTSC elapsed
+        // Flag large QPC/RDTSC deviation
         double ratio = qpcElapsed / rdtscElapsed;
         return (ratio > 2.5 || ratio < 0.4);
     }

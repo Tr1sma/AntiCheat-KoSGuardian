@@ -4,5 +4,5 @@ namespace Watchdog
 {
     void Start();
     void Stop();
-    void Heartbeat();  // Called by the monitor thread to signal it is still alive
+    void Heartbeat();  // Monitor thread signals it is alive
 }

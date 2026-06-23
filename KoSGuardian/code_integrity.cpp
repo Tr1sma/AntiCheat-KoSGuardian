@@ -11,7 +11,7 @@ namespace CodeIntegrity
         IatMismatch = 3
     };
 
-    // Hash is stored on a dedicated read-only page so it cannot be trivially overwritten
+    // Hash kept on a read-only page so it can't be trivially overwritten
     struct HashedRegion
     {
         LPVOID HashPage = nullptr;
@@ -29,7 +29,7 @@ namespace CodeIntegrity
     static ModuleState g_DllState;
     static DllIntegrityIssue g_LastDllIntegrityIssue = DllIntegrityIssue::None;
 
-    // Hardware-accelerated CRC32 via SSE4.2 – much stronger than DJB2
+    // SSE4.2 hardware CRC32 — stronger than DJB2
     static DWORD ComputeCRC32(const unsigned char* data, size_t length)
     {
         DWORD crc = 0xFFFFFFFF;
@@ -122,7 +122,7 @@ namespace CodeIntegrity
         return ComputeCRC32(region.Start, region.Size) != *region.OriginalHash;
     }
 
-    // Called once in DllMain under DLL_PROCESS_ATTACH
+    // Called once from DllMain on DLL_PROCESS_ATTACH
     bool InitializeTextHash(HMODULE hModule)
     {
         return InitializeModuleState(hModule, g_DllState);
@@ -157,12 +157,10 @@ namespace CodeIntegrity
         return false;
     }
 
-    // ── Game-EXE integrity ────────────────────────────────────────────────
-    // Separate set of globals so the DLL (already hashed above) and the
-    // native EXE are tracked independently.
+    // Game-EXE integrity — tracked independently from the DLL above
     static ModuleState g_ExeState;
 
-    // Called from StartAC() after the DLL is fully loaded.
+    // Called from StartAC() after the DLL is fully loaded
     bool InitializeExeHash()
     {
         HMODULE hExe = GetModuleHandleW(nullptr); // main EXE, not the DLL
